@@ -138,8 +138,6 @@ export default function Projects() {
 
                   <a
                     href={project.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-(--text-primary) transition-all duration-200 group-hover:text-(--accent) active:scale-[0.97] active:text-(--accent) focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent)"
                   >
                     View Project

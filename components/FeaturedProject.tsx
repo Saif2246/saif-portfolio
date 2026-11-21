@@ -44,15 +44,50 @@ export default function FeaturedProject() {
   const [isImageOpen, setIsImageOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const imageButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!isImageOpen) return;
 
     const previousOverflow = document.body.style.overflow;
     const imageButton = imageButtonRef.current;
 
+    const FOCUSABLE =
+      'a[href],area[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsImageOpen(false);
+        return;
+      }
+
+      if (event.key === "Tab") {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+
+        const focusable = Array.from(
+          dialog.querySelectorAll<HTMLElement>(FOCUSABLE)
+        ).filter((el) => !el.closest("[inert]"));
+
+        if (focusable.length === 0) {
+          event.preventDefault();
+          return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey) {
+          if (document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
       }
     };
 
@@ -281,6 +316,7 @@ export default function FeaturedProject() {
 
       {isImageOpen && (
         <div
+          ref={dialogRef}
           className="fixed inset-0 z-100 flex items-center justify-center bg-black/90 p-3 backdrop-blur-md md:p-10"
           onClick={() => setIsImageOpen(false)}
           role="dialog"

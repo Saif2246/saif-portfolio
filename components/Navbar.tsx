@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -15,11 +14,14 @@ const navItems = [
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
-  const menuRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -40,19 +42,48 @@ export default function Navbar() {
       }
     };
 
+    const mql = window.matchMedia("(min-width: 768px)");
+    const handleMediaChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setIsOpen(false);
+      }
+    };
+
     document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("pointerdown", handleOutsideClick);
+    mql.addEventListener("change", handleMediaChange);
 
     return () => {
+      document.body.style.overflow = originalOverflow;
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("pointerdown", handleOutsideClick);
+      mql.removeEventListener("change", handleMediaChange);
     };
   }, [isOpen]);
 
   const closeMenu = () => setIsOpen(false);
 
+  const topBarClass = isOpen
+    ? "block h-px w-full bg-current transition-transform duration-200 motion-reduce:transition-none translate-y-2 rotate-45"
+    : "block h-px w-full bg-current transition-transform duration-200 motion-reduce:transition-none";
+
+  const middleBarClass = isOpen
+    ? "block h-px w-full bg-current transition-opacity duration-200 motion-reduce:transition-none opacity-0"
+    : "block h-px w-full bg-current transition-opacity duration-200 motion-reduce:transition-none";
+
+  const bottomBarClass = isOpen
+    ? "block h-px w-full bg-current transition-transform duration-200 motion-reduce:transition-none -translate-y-2 -rotate-45"
+    : "block h-px w-full bg-current transition-transform duration-200 motion-reduce:transition-none";
+
   return (
     <header className="sticky top-0 z-50 border-b border-(--border) bg-[rgba(7,11,18,0.82)] backdrop-blur-xl">
+      <a
+        href="#about"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-100 focus:rounded-lg focus:border focus:border-(--accent) focus:bg-[#111927] focus:px-4 focus:py-2.5 focus:font-mono focus:text-xs focus:font-semibold focus:text-(--accent) focus:shadow-xl focus:outline-none"
+      >
+        Skip to content
+      </a>
+
       <div className="container">
         <nav
           className="flex min-h-18 items-center justify-between"
@@ -114,48 +145,33 @@ export default function Navbar() {
             aria-controls="mobile-navigation"
             onClick={() => setIsOpen((prev) => !prev)}
           >
-            <span className="sr-only">
-              {isOpen ? "Close menu" : "Open menu"}
-            </span>
-
             <span
               aria-hidden="true"
               className="flex w-5 flex-col gap-1.5"
             >
-              <span
-                className={`block h-px w-full bg-current transition-transform duration-200 ${
-                  isOpen ? "translate-y-2 rotate-45" : ""
-                }`}
-              />
-
-              <span
-                className={`block h-px w-full bg-current transition-opacity duration-200 ${
-                  isOpen ? "opacity-0" : ""
-                }`}
-              />
-
-              <span
-                className={`block h-px w-full bg-current transition-transform duration-200 ${
-                  isOpen ? "-translate-y-2 -rotate-45" : ""
-                }`}
-              />
+              <span className={topBarClass} />
+              <span className={middleBarClass} />
+              <span className={bottomBarClass} />
             </span>
           </button>
         </nav>
+      </div>
 
-        <div
-          ref={menuRef}
-          id="mobile-navigation"
-          style={{ display: isOpen ? "block" : "none" }}
-          className="border-t border-(--border) bg-[#111927] p-4 md:hidden"
-        >
+      <nav
+        ref={menuRef}
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        style={{ display: isOpen ? "block" : "none" }}
+        className="absolute top-full left-0 right-0 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-(--border) bg-[#111927]/98 p-4 backdrop-blur-xl md:hidden"
+      >
+        <div className="container">
           <div className="flex flex-col">
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={closeMenu}
-                className="flex min-h-11 items-center border-b border-(--border) py-3 text-sm font-medium text-(--text-secondary) transition-colors duration-200 hover:text-(--text-primary) active:translate-x-1 active:text-(--accent) focus-visible:outline-2 focus-visible:outline-(--accent) focus-visible:outline-offset-2"
+                className="flex min-h-11 items-center border-b border-(--border) py-3 text-sm font-medium text-(--text-secondary) transition-colors duration-200 hover:text-(--text-primary) active:translate-x-1 active:text-(--accent) motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-(--accent) focus-visible:outline-offset-2"
               >
                 {item.label}
               </a>
@@ -182,7 +198,7 @@ export default function Navbar() {
             </div>
           </div>
         </div>
-      </div>
+      </nav>
     </header>
   );
 }

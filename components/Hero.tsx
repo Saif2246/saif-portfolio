@@ -231,9 +231,9 @@ export default function Hero() {
         </button>
       </div>
 
-      <div className="container relative z-10">
-        <div className="flex min-h-[calc(100vh-72px)] items-center py-20 md:py-28">
-          <div ref={contentRef} className="max-w-4xl">
+      <div className="container relative z-10 pointer-events-none">
+        <div className="flex min-h-[calc(100vh-72px)] items-center py-20 md:py-28 pointer-events-none">
+          <div ref={contentRef} className="max-w-4xl pointer-events-auto">
             {/* 1. Status & Telemetry Indicators */}
             <div className="hero-badge hero-gsap-reveal mb-6 flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2 rounded-full border border-(--border) bg-[#0c121c]/80 px-3 py-1 backdrop-blur-md">

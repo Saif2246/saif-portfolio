@@ -37,6 +37,11 @@ const NODE_CONNECTIONS = [
   [2, 8], // EU-Central <-> AF-South
 ];
 
+// Responsive Sizing & Positioning constants
+const BASE_GLOBE_RADIUS = 2.75;
+const MOBILE_GLOBE_RADIUS = 2.1;
+const MOBILE_SCALE = MOBILE_GLOBE_RADIUS / BASE_GLOBE_RADIUS;
+
 function latLonToVector3(lat: number, lon: number, radius: number): THREE.Vector3 {
   const phi = (90 - lat) * (Math.PI / 180);
   const theta = (lon + 180) * (Math.PI / 180);
@@ -66,6 +71,7 @@ function createArcCurve(
 
   return new THREE.CubicBezierCurve3(v1, control1, control2, v2);
 }
+
 export default function CyberGlobe({
   className = "",
   isPaused = false,
@@ -112,10 +118,16 @@ export default function CyberGlobe({
       return;
     }
 
+    if (!renderer) {
+      return;
+    }
+
+    const activeRenderer = renderer;
+
     const scene = new THREE.Scene();
 
-    // Sizing & Positioning
-    const globeRadius = isMobile ? 2.1 : 2.75;
+    // Sizing & Positioning: build baseline geometries at BASE_GLOBE_RADIUS
+    const globeRadius = BASE_GLOBE_RADIUS;
     const camera = new THREE.PerspectiveCamera(
       45,
       canvas.clientWidth / Math.max(canvas.clientHeight, 1),
@@ -128,14 +140,15 @@ export default function CyberGlobe({
       window.devicePixelRatio || 1,
       isMobile ? 1.25 : 1.75
     );
-    renderer.setPixelRatio(pixelRatio);
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    activeRenderer.setPixelRatio(pixelRatio);
+    activeRenderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
 
     // Root Group for interactive rotation
     const globeRoot = new THREE.Group();
     // Offset position: center-right on desktop to allow left text prominence
     globeRoot.position.x = isMobile ? 0 : 2.5;
     globeRoot.position.y = isMobile ? -0.4 : 0.05;
+    globeRoot.scale.setScalar(isMobile ? MOBILE_SCALE : 1);
     scene.add(globeRoot);
 
     // 1. Dark Core Sphere (blocks backside lines for clean contrast)
@@ -204,6 +217,15 @@ export default function CyberGlobe({
       color: 0x22d3ee,
     });
 
+    // Shared geometry and material for all 10 cloud security node outer rings
+    const ringGeometry = new THREE.RingGeometry(0.08, 0.11, 16);
+    const ringMaterial = new THREE.MeshBasicMaterial({
+      color: 0x67e8f9,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.65,
+    });
+
     CLOUD_NODES.forEach((node) => {
       const pos = latLonToVector3(node.lat, node.lon, globeRadius * 1.01);
       nodePoints.push(pos);
@@ -212,18 +234,11 @@ export default function CyberGlobe({
       nodeMesh.position.copy(pos);
       nodeGroup.add(nodeMesh);
 
-      // Node subtle outer ring
-      const ringGeom = new THREE.RingGeometry(0.08, 0.11, 16);
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: 0x67e8f9,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.7,
-      });
-      const ring = new THREE.Mesh(ringGeom, ringMat);
-      ring.position.copy(pos);
-      ring.lookAt(new THREE.Vector3(0, 0, 0));
-      nodeGroup.add(ring);
+      // Node subtle outer ring (reuses shared ringGeometry and ringMaterial)
+      const nodeRingMesh = new THREE.Mesh(ringGeometry, ringMaterial);
+      nodeRingMesh.position.copy(pos);
+      nodeRingMesh.lookAt(new THREE.Vector3(0, 0, 0));
+      nodeGroup.add(nodeRingMesh);
     });
 
     // 5. Animated Data Connection Arcs
@@ -240,7 +255,9 @@ export default function CyberGlobe({
     const pulses: PulseData[] = [];
     const pulseGeometry = new THREE.SphereGeometry(0.042, 8, 8);
     const pulseMaterial = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
+      color: 0xcffafe,
+      transparent: true,
+      opacity: 0.92,
     });
 
     NODE_CONNECTIONS.forEach(([startIdx, endIdx], index) => {
@@ -374,15 +391,20 @@ export default function CyberGlobe({
         orbitMesh2.rotation.z -= 0.0008 * (delta / 16.67);
         dustPoints.rotation.y += 0.0003 * (delta / 16.67);
 
-        // Advance packet pulses along arcs
+        // Advance packet pulses along arcs with smooth scale easing
         pulses.forEach((pulse) => {
           pulse.progress = (pulse.progress + pulse.speed * (delta / 16.67)) % 1;
           const pos = pulse.curve.getPoint(pulse.progress);
           pulse.mesh.position.copy(pos);
+          const pulseScale = 0.55 + 0.45 * Math.sin(pulse.progress * Math.PI);
+          pulse.mesh.scale.setScalar(pulseScale);
         });
+
+        // Subtle telemetry pulse on node rings (0.45 - 0.70 opacity)
+        ringMaterial.opacity = 0.48 + 0.22 * Math.sin(timestamp * 0.0022);
       }
 
-      renderer.render(scene, camera);
+      activeRenderer.render(scene, camera);
 
       if (!prefersReducedMotion || isDragging) {
         if (!isPausedRef.current) {
@@ -422,21 +444,46 @@ export default function CyberGlobe({
 
     const handlePointerDown = (e: PointerEvent) => {
       if (isPausedRef.current) return;
-      // Only drag if directly interacting with canvas / container
-      if (
-        e.target instanceof Element &&
-        e.target.closest("a, button, input, select")
-      ) {
-        return;
+      // Constrain dragging strictly to direct interaction with canvas
+      if (e.target !== canvas) return;
+      // Only drag if primary pointer button (left click) or touch/pen
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+
+      // Prevent dragging if user currently has an active text selection
+      const selection =
+        typeof window !== "undefined" ? window.getSelection() : null;
+      if (selection && selection.toString().length > 0) return;
+
+      // Prevent native browser text selection gesture from initiating during canvas drag
+      e.preventDefault();
+      if (selection && selection.rangeCount > 0) {
+        selection.removeAllRanges();
       }
+
+      // Temporarily suppress text selection while actively dragging the globe
+      document.body.style.userSelect = "none";
+
       isDragging = true;
       prevPointerX = e.clientX;
       prevPointerY = e.clientY;
+
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Fallback for environments where setPointerCapture might fail
+      }
     };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (isPausedRef.current) return;
       if (isDragging) {
+        // Suppress any accidental selection ranges while actively dragging across text
+        const selection =
+          typeof window !== "undefined" ? window.getSelection() : null;
+        if (selection && selection.rangeCount > 0) {
+          selection.removeAllRanges();
+        }
+
         const deltaX = e.clientX - prevPointerX;
         const deltaY = e.clientY - prevPointerY;
         prevPointerX = e.clientX;
@@ -449,8 +496,8 @@ export default function CyberGlobe({
         if (!animationFrameId) {
           startLoop();
         }
-      } else if (e.pointerType === "mouse") {
-        // Desktop gentle mouse parallax
+      } else if (e.pointerType === "mouse" && e.buttons === 0) {
+        // Desktop gentle mouse parallax only when cursor moves freely without clicking/selecting
         const normX = (e.clientX / window.innerWidth - 0.5) * 2;
         const normY = (e.clientY / window.innerHeight - 0.5) * 2;
         targetRotationY = -0.5 + normX * 0.35;
@@ -458,8 +505,18 @@ export default function CyberGlobe({
       }
     };
 
-    const handlePointerUp = () => {
-      isDragging = false;
+    const handlePointerUp = (e: PointerEvent) => {
+      if (isDragging) {
+        isDragging = false;
+        document.body.style.userSelect = "";
+        try {
+          if (canvas.hasPointerCapture(e.pointerId)) {
+            canvas.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // Fallback if releasePointerCapture fails
+        }
+      }
     };
 
     const handleResize = () => {
@@ -469,16 +526,31 @@ export default function CyberGlobe({
       camera.aspect = width / Math.max(height, 1);
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
+
+      // Re-evaluate responsive breakpoint for orientation & window resize
+      const isMobileNow = window.matchMedia("(max-width: 768px)").matches;
+      globeRoot.scale.setScalar(isMobileNow ? MOBILE_SCALE : 1);
+      globeRoot.position.x = isMobileNow ? 0 : 2.5;
+      globeRoot.position.y = isMobileNow ? -0.4 : 0.05;
+      camera.position.z = isMobileNow ? 8.2 : 9.2;
+
+      const currentPixelRatio = Math.min(
+        window.devicePixelRatio || 1,
+        isMobileNow ? 1.25 : 1.75
+      );
+      activeRenderer.setPixelRatio(currentPixelRatio);
+
       if (isPausedRef.current || !animationFrameId) {
-        renderer.render(scene, camera);
+        activeRenderer.render(scene, camera);
       }
     };
 
-    window.addEventListener("pointerdown", handlePointerDown);
+    canvas.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerup", handlePointerUp);
     window.addEventListener("pointercancel", handlePointerUp);
     window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", handleResize);
 
     // IntersectionObserver to pause rendering when offscreen
     let visibilityObserver: IntersectionObserver | undefined;
@@ -510,7 +582,7 @@ export default function CyberGlobe({
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     // Initial render
-    renderer.render(scene, camera);
+    activeRenderer.render(scene, camera);
 
     // Start loop if not paused
     if (!isPausedRef.current) {
@@ -521,11 +593,13 @@ export default function CyberGlobe({
     return () => {
       isDisposed = true;
       loopControlsRef.current = null;
-      window.removeEventListener("pointerdown", handlePointerDown);
+      document.body.style.userSelect = "";
+      canvas.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
       window.removeEventListener("pointercancel", handlePointerUp);
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("orientationchange", handleResize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       visibilityObserver?.disconnect();
       stopLoop();
@@ -539,6 +613,8 @@ export default function CyberGlobe({
       dotMaterial.dispose();
       nodeGeometry.dispose();
       nodeMaterial.dispose();
+      ringGeometry.dispose();
+      ringMaterial.dispose();
       pulseGeometry.dispose();
       pulseMaterial.dispose();
       orbitGeometry1.dispose();
@@ -560,7 +636,7 @@ export default function CyberGlobe({
         }
       });
 
-      renderer?.dispose();
+      activeRenderer.dispose();
       renderer = null;
     };
   }, []);
@@ -574,10 +650,14 @@ export default function CyberGlobe({
     }
   }, [isPaused]);
 
+  const containerClassName = className
+    ? `relative h-full w-full pointer-events-none ${className}`
+    : "relative h-full w-full pointer-events-none";
+
   return (
     <div
       ref={containerRef}
-      className={`relative h-full w-full pointer-events-none ${className}`}
+      className={containerClassName}
       aria-hidden="true"
     >
       <div
@@ -595,7 +675,7 @@ export default function CyberGlobe({
 
       <canvas
         ref={canvasRef}
-        className="pointer-events-auto h-full w-full cursor-grab active:cursor-grabbing"
+        className="pointer-events-auto h-full w-full cursor-grab active:cursor-grabbing touch-pan-y select-none"
       />
     </div>
   );
