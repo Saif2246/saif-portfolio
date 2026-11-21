@@ -1,3 +1,6 @@
+"use client";
+
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 const securityAreas = [
   {
@@ -27,15 +30,20 @@ const securityAreas = [
 ];
 
 export default function SecurityFocus() {
+  const sectionRef = useScrollReveal<HTMLElement>({
+    selector: ".security-focus-reveal",
+  });
+
   return (
     <section
+      ref={sectionRef}
       id="about"
       className="section"
       aria-labelledby="security-focus-title"
     >
       <div className="container">
         <div className="section-heading">
-          <div>
+          <div className="security-focus-reveal">
             <p className="eyebrow">01 / Security Focus</p>
 
             <h2
@@ -46,14 +54,14 @@ export default function SecurityFocus() {
             </h2>
           </div>
 
-          <p className="section-description">
+          <p className="section-description security-focus-reveal">
             My focus is on understanding how security controls work in real
             systems and turning that understanding into practical,
             demonstrable projects.
           </p>
         </div>
 
-        <div className="grid gap-px overflow-hidden rounded-2xl border border-(--border) bg-(--border) sm:grid-cols-2">
+        <div className="security-focus-reveal grid gap-px overflow-hidden rounded-2xl border border-(--border) bg-(--border) sm:grid-cols-2">
           {securityAreas.map((area) => (
             <article
               key={area.number}

@@ -1,3 +1,6 @@
+"use client";
+
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 const opportunities = [
   {
@@ -28,22 +31,29 @@ const strengths = [
 ];
 
 export default function CareerFocus() {
+  const sectionRef = useScrollReveal<HTMLElement>({
+    selector: ".career-focus-reveal",
+  });
+
   return (
     <section
+      ref={sectionRef}
       id="career"
       className="border-t border-(--border) py-24 md:py-32"
     >
       <div className="container">
         <div className="max-w-3xl">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-(--accent)">
-            09 / Career Focus
-          </p>
+          <div className="career-focus-reveal">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-(--accent)">
+              09 / Career Focus
+            </p>
 
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-(--text-primary) sm:text-4xl">
-            Building toward a career in security engineering.
-          </h2>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-(--text-primary) sm:text-4xl">
+              Building toward a career in security engineering.
+            </h2>
+          </div>
 
-          <p className="mt-5 max-w-2xl text-base leading-8 text-(--text-secondary)">
+          <p className="mt-5 max-w-2xl text-base leading-8 text-(--text-secondary) career-focus-reveal">
             I am focused on developing practical experience across cloud
             security, security operations, and governance, risk, and
             compliance while continuing to build security systems that solve
@@ -51,7 +61,7 @@ export default function CareerFocus() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 lg:grid-cols-3 career-focus-reveal">
           {opportunities.map((opportunity) => (
             <article
               key={opportunity.number}
@@ -76,7 +86,7 @@ export default function CareerFocus() {
           ))}
         </div>
 
-        <div className="mt-8 grid gap-8 rounded-2xl border border-(--border) bg-(--surface) p-6 transition-colors duration-300 hover:border-(--border-hover) active:border-(--border-hover) motion-reduce:transition-none sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div className="mt-8 grid gap-8 rounded-2xl border border-(--border) bg-(--surface) p-6 transition-colors duration-300 hover:border-(--border-hover) active:border-(--border-hover) motion-reduce:transition-none sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center career-focus-reveal">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted)">
               What I bring

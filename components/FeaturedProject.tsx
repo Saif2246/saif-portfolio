@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 const pipelineSteps = [
   "Log Collection",
@@ -37,38 +38,42 @@ const projectFeatures = [
 ];
 
 export default function FeaturedProject() {
+  const sectionRef = useScrollReveal<HTMLElement>({
+    selector: ".featured-project-reveal",
+  });
   const [isImageOpen, setIsImageOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const imageButtonRef = useRef<HTMLButtonElement>(null);
-useEffect(() => {
-  if (!isImageOpen) return;
+  useEffect(() => {
+    if (!isImageOpen) return;
 
-  const previousOverflow = document.body.style.overflow;
-  const imageButton = imageButtonRef.current;
+    const previousOverflow = document.body.style.overflow;
+    const imageButton = imageButtonRef.current;
 
-  const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      setIsImageOpen(false);
-    }
-  };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsImageOpen(false);
+      }
+    };
 
-  document.addEventListener("keydown", handleKeyDown);
-  document.body.style.overflow = "hidden";
-  closeButtonRef.current?.focus();
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
 
-  return () => {
-    document.removeEventListener("keydown", handleKeyDown);
-    document.body.style.overflow = previousOverflow;
-    imageButton?.focus();
-  };
-}, [isImageOpen]);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      imageButton?.focus();
+    };
+  }, [isImageOpen]);
   return (
     <section
+      ref={sectionRef}
       className="section"
       aria-labelledby="featured-project-title"
     >
       <div className="container">
-        <div className="mb-10">
+        <div className="featured-project-reveal mb-10">
           <p className="eyebrow">02 / Featured Project</p>
 
           <h2
@@ -81,7 +86,7 @@ useEffect(() => {
 
         <div className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface)">
           <div className="grid lg:grid-cols-[1.15fr_0.85fr]">
-            <div className="p-7 md:p-10">
+            <div className="featured-project-reveal p-7 md:p-10">
               <div className="mb-6 flex flex-wrap gap-2">
                 <span className="tag">Python</span>
                 <span className="tag">Streamlit</span>
@@ -138,7 +143,7 @@ useEffect(() => {
               </div>
             </div>
 
-            <div className="border-t border-(--border) bg-(--surface-muted) p-7 lg:border-l lg:border-t-0 md:p-10">
+            <div className="featured-project-reveal border-t border-(--border) bg-(--surface-muted) p-7 lg:border-l lg:border-t-0 md:p-10">
               <div className="flex items-center justify-between gap-3">
                 <p className="font-mono text-xs uppercase tracking-[0.16em] text-(--text-muted)">
                   System Pipeline
@@ -185,7 +190,7 @@ useEffect(() => {
             </div>
           </div>
 
-          <div className="border-t border-(--border) p-7 md:p-10">
+          <div className="featured-project-reveal border-t border-(--border) p-7 md:p-10">
             <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
               <div>
                 <p className="font-mono text-xs uppercase tracking-[0.16em] text-(--accent)">

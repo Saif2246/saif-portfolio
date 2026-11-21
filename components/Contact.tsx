@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 const contactLinks = [
   {
@@ -25,6 +25,10 @@ export default function Contact() {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const sectionRef = useScrollReveal<HTMLElement>({
+    selector: ".contact-reveal",
+  });
 
   useEffect(() => {
     return () => {
@@ -88,26 +92,28 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="section">
+    <section ref={sectionRef} id="contact" className="section">
       <div className="container">
         <div className="rounded-3xl border border-(--border) bg-(--surface) p-6 sm:p-8 md:p-12">
           <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
-              <p className="eyebrow">10 / Contact</p>
+              <div className="contact-reveal">
+                <p className="eyebrow">10 / Contact</p>
 
-              <h2 className="mt-5 max-w-3xl text-3xl font-semibold tracking-tight text-(--text-primary) sm:text-4xl md:text-5xl">
-                Let&apos;s connect around security, engineering, and
-                opportunities.
-              </h2>
+                <h2 className="mt-5 max-w-3xl text-3xl font-semibold tracking-tight text-(--text-primary) sm:text-4xl md:text-5xl">
+                  Let&apos;s connect around security, engineering, and
+                  opportunities.
+                </h2>
+              </div>
 
-              <p className="mt-6 max-w-2xl text-sm leading-7 text-(--text-secondary) md:text-base">
+              <p className="mt-6 max-w-2xl text-sm leading-7 text-(--text-secondary) md:text-base contact-reveal">
                 I&apos;m interested in practical security engineering,
                 cloud security, GRC, and opportunities where I can continue
                 building real-world technical experience.
               </p>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-3 contact-reveal">
               {contactLinks.map((link) => {
                 const isEmail = link.label === "Email";
                 const isExternal = link.href.startsWith("http");

@@ -19,9 +19,11 @@
   --accent: #67e8f9;
   --accent-strong: #22d3ee;
   --accent-soft: rgba(103, 232, 249, 0.08);
+  --accent-glow: rgba(34, 211, 238, 0.35);
 
   --success: #86efac;
   --warning: #fcd34d;
+  --danger: #f87171;
 
   --container-width: 1180px;
 }
@@ -330,6 +332,75 @@ button {
 
   .button {
     width: 100%;
+  }
+}
+
+/* ─────────────────────────────────────────
+   Cyber & HUD Aesthetics
+───────────────────────────────────────── */
+
+.cyber-card {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(12, 18, 28, 0.76);
+  backdrop-filter: blur(12px);
+  transition:
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.cyber-card:hover {
+  border-color: rgba(34, 211, 238, 0.4);
+  background: rgba(17, 25, 39, 0.9);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.3), 0 0 18px -4px rgba(34, 211, 238, 0.12);
+}
+
+.cyber-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  border-radius: 6px;
+  background: rgba(34, 211, 238, 0.05);
+  color: var(--accent);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cyber-badge-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent-strong);
+  box-shadow: 0 0 8px var(--accent);
+  animation: cyber-pulse 2s ease-in-out infinite;
+}
+
+.cyber-badge-simulated {
+  border-color: rgba(167, 176, 189, 0.2);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+}
+
+.cyber-glow-accent {
+  box-shadow: 0 0 24px -4px rgba(34, 211, 238, 0.2);
+}
+
+@keyframes cyber-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
   }
 }
 

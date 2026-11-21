@@ -1,10 +1,17 @@
+"use client";
+
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 export default function Education() {
+  const sectionRef = useScrollReveal<HTMLElement>({
+    selector: ".education-reveal",
+  });
+
   return (
-    <section id="education" className="section">
+    <section ref={sectionRef} id="education" className="section">
       <div className="container">
         <div className="section-heading">
-          <div>
+          <div className="education-reveal">
             <p className="eyebrow">07 / Education</p>
 
             <h2 className="section-title">
@@ -12,13 +19,13 @@ export default function Education() {
             </h2>
           </div>
 
-          <p className="section-description">
+          <p className="section-description education-reveal">
             My academic work is focused on developing strong foundations in
             information technology while moving toward cloud security and GRC.
           </p>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr] education-reveal">
           <article className="rounded-2xl border border-(--border) bg-(--surface) p-7 transition-all duration-300 hover:border-(--border-hover) hover:bg-(--surface-hover) active:border-(--border-hover) active:bg-(--surface-hover) motion-reduce:transition-none md:p-9">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div>

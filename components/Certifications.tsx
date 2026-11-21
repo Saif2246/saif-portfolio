@@ -1,3 +1,6 @@
+"use client";
+
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 const certificate = {
   title: "Google Cybersecurity Professional Certificate",
@@ -12,28 +15,35 @@ const certificate = {
 };
 
 export default function Certifications() {
+  const sectionRef = useScrollReveal<HTMLElement>({
+    selector: ".certifications-reveal",
+  });
+
   return (
     <section
+      ref={sectionRef}
       id="certifications"
       className="border-t border-(--border) py-24 md:py-32"
     >
       <div className="container">
         <div className="max-w-3xl">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-(--accent)">
-            08 / Certifications
-          </p>
+          <div className="certifications-reveal">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-(--accent)">
+              08 / Certifications
+            </p>
 
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-(--text-primary) sm:text-4xl">
-            Professional certifications.
-          </h2>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-(--text-primary) sm:text-4xl">
+              Professional certifications.
+            </h2>
+          </div>
 
-          <p className="mt-5 max-w-2xl text-base leading-8 text-(--text-secondary)">
+          <p className="mt-5 max-w-2xl text-base leading-8 text-(--text-secondary) certifications-reveal">
             Industry-recognized learning that supports my practical work in
             cybersecurity, security operations, and cloud security.
           </p>
         </div>
 
-        <div className="mt-12 max-w-4xl">
+        <div className="mt-12 max-w-4xl certifications-reveal">
           <article className="group rounded-2xl border border-(--border) bg-(--surface) p-6 transition-all duration-300 hover:border-(--border-hover) hover:bg-(--surface-hover) active:border-(--border-hover) active:bg-(--surface-hover) motion-reduce:transition-none sm:p-8">
             <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
               <div className="max-w-2xl">
