@@ -1,3 +1,6 @@
+"use client";
+
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 const principles = [
   {
@@ -27,26 +30,30 @@ const principles = [
 ];
 
 export default function EngineeringApproach() {
+  const sectionRef = useScrollReveal<HTMLElement>({
+    selector: ".engineering-reveal",
+  });
+
   return (
-    <section className="section">
+    <section ref={sectionRef} className="section">
       <div className="container">
         <div className="section-heading">
-          <div>
-            <p className="eyebrow">04 / Engineering Approach</p>
+          <div className="engineering-reveal">
+            <p className="eyebrow">Engineering Approach</p>
 
             <h2 className="section-title">
               Security systems should be controlled, observable, and explainable.
             </h2>
           </div>
 
-          <p className="section-description">
+          <p className="section-description engineering-reveal">
             I approach security engineering by combining defensive architecture,
             explicit controls, evidence-driven analysis, and practical
             implementation.
           </p>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 engineering-reveal">
           {principles.map((principle) => (
             <article
               key={principle.number}

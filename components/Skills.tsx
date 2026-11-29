@@ -1,117 +1,145 @@
-
 "use client";
 
-import { useEffect, useRef } from "react";
-import { skillGroups } from "@/data/skills";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
+
+const usedSkills = [
+  { name: "Python", context: "All four projects" },
+  {
+    name: "Linux / Kali Linux",
+    context: "Network tools and the Firewall & ACL Rule Auditor",
+  },
+  {
+    name: "Network analysis",
+    context: "Reconnaissance and enumeration tools",
+  },
+  {
+    name: "TCP/IP and networking fundamentals",
+    context: "Network Service Enumeration Tool",
+  },
+  {
+    name: "Socket programming and multithreading",
+    context: "Network Service Enumeration Tool",
+  },
+  {
+    name: "Nmap",
+    context: "Network Reconnaissance & Database Analyzer",
+  },
+  { name: "Wireshark", context: "Networking and security labs" },
+  { name: "Log analysis", context: "KiroTrace" },
+  {
+    name: "Security configuration auditing",
+    context: "Firewall & ACL Rule Auditor",
+  },
+  {
+    name: "MySQL / MariaDB",
+    context: "Network Reconnaissance & Database Analyzer",
+  },
+  { name: "Streamlit", context: "KiroTrace" },
+  { name: "Docker", context: "KiroTrace" },
+  { name: "Ollama and RAG", context: "KiroTrace" },
+  {
+    name: "Git / GitHub",
+    context: "Project development and version control",
+  },
+];
+
+const learningSkills = [
+  "AWS Cloud Security",
+  "Cloud IAM",
+  "CSPM concepts",
+  "Cloud security posture assessment",
+  "GRC",
+  "CIS Benchmarks",
+  "NIST frameworks",
+];
 
 export default function Skills() {
-  const cardsRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const container = cardsRef.current;
-
-    if (!container) return;
-
-    const cards = container.querySelectorAll<HTMLElement>(
-      "[data-reveal-card]"
-    );
-
-    const revealAll = () => {
-      cards.forEach((card) => {
-        card.classList.remove("opacity-0", "translate-y-4");
-        card.classList.add("opacity-100", "translate-y-0");
-      });
-    };
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-      revealAll();
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const card = entry.target as HTMLElement;
-
-            card.classList.remove("opacity-0", "translate-y-4");
-            card.classList.add("opacity-100", "translate-y-0");
-
-            observer.unobserve(card);
-          }
-        });
-      },
-      {
-        threshold: 0.15,
-        rootMargin: "0px 0px -40px 0px",
-      }
-    );
-
-    cards.forEach((card, index) => {
-      card.style.transitionDelay = `${index * 100}ms`;
-      observer.observe(card);
-    });
-
-    return () => observer.disconnect();
-  }, []);
+  const sectionRef = useScrollReveal<HTMLElement>({
+    selector: ".skills-reveal",
+  });
 
   return (
-    <section id="skills" className="section">
+    <section
+      ref={sectionRef}
+      id="skills"
+      aria-labelledby="skills-title"
+      className="section"
+    >
       <div className="container">
         <div className="section-heading">
-          <div>
-            <p className="eyebrow">06 / Skills</p>
+          <div className="skills-reveal">
+            <p className="eyebrow">Skills</p>
 
-            <h2 className="section-title">
-              Technical capabilities built around security.
+            <h2 id="skills-title" className="section-title">
+              What I&rsquo;ve used, and what I&rsquo;m learning.
             </h2>
           </div>
 
-          <p className="section-description">
-            A focused set of technical skills spanning programming, security,
-            infrastructure, cloud security, GRC, and AI-assisted security
-            engineering.
+          <p className="section-description skills-reveal">
+            Skills are split by how I&rsquo;ve used them: applied in projects
+            and labs, or still being learned.
           </p>
         </div>
 
-        <div
-          ref={cardsRef}
-          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {skillGroups.map((group) => (
-            <article
-              key={group.title}
-              data-reveal-card
-              className="group translate-y-4 rounded-2xl border border-(--border) bg-(--surface) p-5 sm:p-6 opacity-0 transition-all duration-700 ease-out hover:-translate-y-1 hover:border-(--border-hover) hover:bg-(--surface-hover) active:translate-y-0 active:border-(--border-hover) active:bg-(--surface-hover) motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none"
+        <div className="grid gap-6 lg:grid-cols-[1.45fr_0.8fr]">
+          <article
+            aria-labelledby="skills-used-title"
+            className="skills-reveal rounded-(--ui-radius-lg) border border-(--border) bg-(--surface) p-6 md:p-8"
+          >
+            <h3
+              id="skills-used-title"
+              className="text-xl font-semibold tracking-tight text-(--text-primary)"
             >
-              <div className="flex items-center justify-between gap-4">
-                <h3 className="text-lg font-semibold tracking-tight text-(--text-primary)">
-                  {group.title}
-                </h3>
+              Used in projects
+            </h3>
 
-                <span
-                  aria-hidden="true"
-                  className="h-px w-8 bg-(--border-hover) transition-all duration-300 group-hover:w-12 group-hover:bg-(--accent) group-active:w-12 group-active:bg-(--accent)"
-                />
-              </div>
+            <p className="mt-2 text-sm leading-6 text-(--text-secondary)">
+              Tools and techniques applied in my projects and labs.
+            </p>
 
-              <p className="mt-3 text-sm leading-7 text-(--text-secondary)">
-                {group.description}
-              </p>
+            <ul className="mt-6 grid gap-x-8 sm:grid-cols-2">
+              {usedSkills.map((skill) => (
+                <li
+                  key={skill.name}
+                  className="border-t border-(--border) py-3.5"
+                >
+                  <p className="text-sm font-medium text-(--text-primary)">
+                    {skill.name}
+                  </p>
+                  <p className="mt-0.5 text-sm leading-6 text-(--text-muted)">
+                    {skill.context}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </article>
 
-              <div className="mt-5 flex flex-wrap gap-2">
-                {group.skills.map((skill) => (
-                  <span key={skill} className="tag">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
+          <article
+            aria-labelledby="skills-learning-title"
+            className="skills-reveal rounded-(--ui-radius-lg) border border-dashed border-(--border-hover) bg-(--surface-muted) p-6 md:p-8"
+          >
+            <h3
+              id="skills-learning-title"
+              className="text-xl font-semibold tracking-tight text-(--text-primary)"
+            >
+              Currently learning
+            </h3>
+
+            <p className="mt-2 text-sm leading-6 text-(--text-secondary)">
+              Topics I&rsquo;m studying. These are not professional experience.
+            </p>
+
+            <ul className="mt-6">
+              {learningSkills.map((skill) => (
+                <li
+                  key={skill}
+                  className="border-t border-(--border) py-3.5 text-sm font-medium text-(--text-primary)"
+                >
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          </article>
         </div>
       </div>
     </section>

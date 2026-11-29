@@ -1,3 +1,6 @@
+"use client";
+
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 const capabilities = [
   {
@@ -27,25 +30,29 @@ const capabilities = [
 ];
 
 export default function SecurityLab() {
+  const sectionRef = useScrollReveal<HTMLElement>({
+    selector: ".security-lab-reveal",
+  });
+
   return (
-    <section className="section">
+    <section ref={sectionRef} className="section">
       <div className="container">
         <div className="section-heading">
-          <div>
-            <p className="eyebrow">05 / Security Lab</p>
+          <div className="security-lab-reveal">
+            <p className="eyebrow">Security Lab</p>
 
             <h2 className="section-title">
               Turning security concepts into working systems.
             </h2>
           </div>
 
-          <p className="section-description">
+          <p className="section-description security-lab-reveal">
             The lab represents the practical side of my learning: building,
             testing, debugging, and documenting security-focused systems.
           </p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2 security-lab-reveal">
           {capabilities.map((capability) => (
             <article
               key={capability.number}
@@ -59,7 +66,7 @@ export default function SecurityLab() {
                     {capability.number}
                   </span>
 
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--text-muted)">
+                  <span className="font-mono text-xs uppercase tracking-[0.16em] text-(--text-muted)">
                     Lab
                   </span>
                 </div>
@@ -78,7 +85,7 @@ export default function SecurityLab() {
           ))}
         </div>
 
-        <div className="mt-5 rounded-2xl border border-(--border) bg-(--surface-muted) p-7 md:p-8">
+        <div className="mt-5 rounded-2xl border border-(--border) bg-(--surface-muted) p-7 md:p-8 security-lab-reveal">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.16em] text-(--accent)">

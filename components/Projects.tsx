@@ -1,148 +1,219 @@
-
 "use client";
 
-import { projects } from "@/data/projects";
+import { FlagshipProject } from "@/components/FeaturedProject";
+import { projectGroups, projects } from "@/data/projects";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
+
+const flagship = projects.find((project) => project.featured);
+const standaloneProjects = projects.filter(
+  (project) => !project.featured && !project.group
+);
+const networkTools = projects.filter(
+  (project) => project.group === "network-tools"
+);
+const networkGroup = projectGroups["network-tools"];
+
+const labelClass =
+  "font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted)";
+
+const cardClass =
+  "flex h-full flex-col rounded-(--ui-radius-lg) border border-(--border) bg-(--surface) p-6 transition-colors duration-200 hover:border-(--border-hover) md:p-8";
+
+const linkClass =
+  "inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-(--text-primary) transition-colors duration-200 hover:text-(--accent)";
 
 export default function Projects() {
-  const handlePointerMove = (
-    event: React.PointerEvent<HTMLElement>
-  ) => {
-    if (
-      event.pointerType !== "mouse" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-
-    const card = event.currentTarget;
-    const rect = card.getBoundingClientRect();
-
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-
-    const rotateY = ((x - centerX) / centerX) * 3;
-    const rotateX = ((centerY - y) / centerY) * 3;
-
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
-
-    card.style.setProperty("--spot-x", `${x}px`);
-    card.style.setProperty("--spot-y", `${y}px`);
-  };
-
-  const handlePointerLeave = (
-    event: React.PointerEvent<HTMLElement>
-  ) => {
-    const card = event.currentTarget;
-
-    card.style.transform = "";
-    card.style.setProperty("--spot-x", "50%");
-    card.style.setProperty("--spot-y", "50%");
-  };
+  const sectionRef = useScrollReveal<HTMLElement>({
+    selector: ".projects-reveal",
+  });
 
   return (
-    <section id="projects" className="section">
+    <section
+      ref={sectionRef}
+      id="projects"
+      aria-labelledby="projects-title"
+      className="section"
+    >
       <div className="container">
         <div className="section-heading">
-          <div>
-            <p className="eyebrow">03 / Projects</p>
+          <div className="projects-reveal">
+            <p className="eyebrow">Projects</p>
 
-            <h2 className="section-title">
-              Projects built to demonstrate real skills.
+            <h2 id="projects-title" className="section-title">
+              Selected security projects.
             </h2>
           </div>
 
-          <p className="section-description">
-            A selection of completed work spanning network security,
-            security automation, SecOps monitoring, and AI-assisted security
-            analysis.
+          <p className="section-description projects-reveal">
+            Hands-on security tooling built in Python, covering monitoring and
+            detection, configuration auditing, and network analysis.
           </p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
-          {projects.map((project) => (
+        {flagship && (
+          <div className="projects-reveal">
+            <FlagshipProject project={flagship} />
+          </div>
+        )}
+
+        <div className="projects-reveal mt-6 grid gap-6 md:grid-cols-2">
+          {standaloneProjects.map((project) => (
             <article
               key={project.number}
-              onPointerMove={handlePointerMove}
-              onPointerLeave={handlePointerLeave}
-              className={`group relative isolate overflow-hidden rounded-2xl border border-(--border) bg-(--surface) p-7 transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out hover:border-[rgba(34,211,238,0.4)] hover:bg-(--surface-hover) hover:shadow-[0_15px_35px_rgba(0,0,0,0.18)] active:border-[rgba(34,211,238,0.4)] active:bg-(--surface-hover) active:shadow-[0_8px_24px_rgba(0,0,0,0.12)] md:p-8 ${
-                project.featured ? "md:col-span-2" : ""
-              }`}
-              style={{
-                transformStyle: "preserve-3d",
-                willChange: "transform",
-              }}
+              aria-labelledby={`project-${project.number}-title`}
+              className={cardClass}
             >
               <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-active:opacity-100"
-                style={{
-                  background:
-                    "radial-gradient(450px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(34,211,238,0.09), transparent 65%)",
-                }}
-              />
+                className={`${labelClass} flex flex-wrap items-center gap-x-3 gap-y-1`}
+              >
+                <span>{project.category}</span>
+                {project.status && (
+                  <>
+                    <span aria-hidden="true">/</span>
+                    <span>{project.status}</span>
+                  </>
+                )}
+              </div>
 
-              <div className="relative">
-                <div className="flex items-start justify-between gap-6">
-                  <span className="font-mono text-xs text-(--accent)">
-                    {project.number}
-                  </span>
+              <h3
+                id={`project-${project.number}-title`}
+                className="mt-4 text-xl font-semibold tracking-tight text-(--text-primary) md:text-2xl"
+              >
+                {project.title}
+              </h3>
 
-                  <span className="rounded-full border border-(--border) px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-(--text-muted) transition-colors duration-300 group-hover:border-[rgba(34,211,238,0.35)]">
-                    {project.category}
-                  </span>
-                </div>
+              <p className="mt-3 text-sm leading-7 text-(--text-secondary)">
+                {project.description}
+              </p>
 
-                <h3 className="mt-8 text-2xl font-semibold tracking-tight text-(--text-primary)">
-                  {project.title}
-                </h3>
+              {project.demonstrates && (
+                <>
+                  <p className={`${labelClass} mt-6`}>What it demonstrates</p>
 
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-(--text-secondary)">
-                  {project.description}
-                </p>
+                  <ul className="mt-3 space-y-2">
+                    {project.demonstrates.map((item) => (
+                      <li
+                        key={item}
+                        className="flex gap-3 text-sm leading-6 text-(--text-secondary)"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-3 h-px w-3 shrink-0 bg-(--accent)"
+                        />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
 
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {project.technologies.map((technology) => (
-                    <span key={technology} className="tag">
-                      {technology}
-                    </span>
-                  ))}
-                </div>
+              <ul
+                aria-label="Technology stack"
+                className="mt-6 mb-7 flex flex-wrap gap-2"
+              >
+                {project.technologies.map((technology) => (
+                  <li key={technology} className="tag">
+                    {technology}
+                  </li>
+                ))}
+              </ul>
 
-                <div className="mt-7 grid gap-3 border-t border-(--border) pt-5 sm:grid-cols-3">
-                  {project.metrics.map((metric) => (
-                    <div key={metric.label}>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-(--text-muted)">
-                        {metric.label}
-                      </p>
-
-                      <p className="mt-1 text-sm font-semibold text-(--text-primary)">
-                        {metric.value}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
+              <div className="mt-auto flex flex-wrap items-center gap-x-6 border-t border-(--border) pt-3">
                 <a
                   href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-(--text-primary) transition-all duration-200 group-hover:text-(--accent) active:scale-[0.97] active:text-(--accent) focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent)"
+                  aria-label={`Read case study: ${project.title}`}
+                  className={linkClass}
                 >
-                  View Project
-
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform duration-300 group-hover:translate-x-1"
-                  >
-                    ↗
-                  </span>
+                  Read case study
+                  <span aria-hidden="true">→</span>
                 </a>
+
+                {project.repo && (
+                  <a
+                    href={project.repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClass}
+                  >
+                    Repository
+                    <span aria-hidden="true">↗</span>
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                )}
               </div>
             </article>
           ))}
+
+          {networkTools.length > 0 && (
+            <article
+              aria-labelledby="network-tools-title"
+              className={cardClass}
+            >
+              <p className={labelClass}>{networkGroup.category}</p>
+
+              <h3
+                id="network-tools-title"
+                className="mt-4 text-xl font-semibold tracking-tight text-(--text-primary) md:text-2xl"
+              >
+                {networkGroup.title}
+              </h3>
+
+              <p className="mt-3 text-sm leading-7 text-(--text-secondary)">
+                {networkGroup.summary}
+              </p>
+
+              <p className={`${labelClass} mt-6`}>What it demonstrates</p>
+
+              <ul className="mt-3 space-y-2">
+                {networkGroup.demonstrates.map((item) => (
+                  <li
+                    key={item}
+                    className="flex gap-3 text-sm leading-6 text-(--text-secondary)"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-3 h-px w-3 shrink-0 bg-(--accent)"
+                    />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              <ul className="mt-7 divide-y divide-(--border) border-t border-(--border)">
+                {networkTools.map((tool) => (
+                  <li key={tool.number} className="py-5 last:pb-0">
+                    <h4 className="text-base font-medium text-(--text-primary)">
+                      {tool.title}
+                    </h4>
+
+                    <p className="mt-1.5 text-sm leading-6 text-(--text-secondary)">
+                      {tool.description}
+                    </p>
+
+                    <ul
+                      aria-label={`${tool.title} technology stack`}
+                      className="mt-3 flex flex-wrap gap-2"
+                    >
+                      {tool.technologies.map((technology) => (
+                        <li key={technology} className="tag">
+                          {technology}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <a
+                      href={tool.href}
+                      aria-label={`Read case study: ${tool.title}`}
+                      className={`${linkClass} mt-1`}
+                    >
+                      Read case study
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          )}
         </div>
       </div>
     </section>
