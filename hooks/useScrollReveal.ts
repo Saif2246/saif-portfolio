@@ -141,15 +141,17 @@ export function useScrollReveal<T extends HTMLElement = HTMLElement>(
         const targets = container.querySelectorAll<HTMLElement>(selector);
         if (targets.length === 0) return;
 
-        // Set initial state synchronously within GSAP context
+        // Set initial state synchronously within GSAP context.
+        // Use opacity, not autoAlpha: autoAlpha also sets visibility:hidden, which
+        // removes content from the tab order and accessibility tree until revealed.
         gsap.set(targets, {
-          autoAlpha: 0,
+          opacity: 0,
           y,
         });
 
         // Trigger reveal animation when scrolled into view
         gsap.to(targets, {
-          autoAlpha: 1,
+          opacity: 1,
           y: 0,
           duration,
           ease,

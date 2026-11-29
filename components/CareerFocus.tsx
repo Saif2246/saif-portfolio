@@ -39,25 +39,24 @@ export default function CareerFocus() {
     <section
       ref={sectionRef}
       id="career"
-      className="border-t border-(--border) py-24 md:py-32"
+      className="section border-t border-(--border)"
     >
       <div className="container">
         <div className="max-w-3xl">
           <div className="career-focus-reveal">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-(--accent)">
-              09 / Career Focus
+            <p className="eyebrow">
+              Career Focus
             </p>
 
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-(--text-primary) sm:text-4xl">
+            <h2 className="section-title">
               Building toward a career in security engineering.
             </h2>
           </div>
 
-          <p className="mt-5 max-w-2xl text-base leading-8 text-(--text-secondary) career-focus-reveal">
-            I am focused on developing practical experience across cloud
-            security, security operations, and governance, risk, and
-            compliance while continuing to build security systems that solve
-            real problems.
+          <p className="section-description mt-5 max-w-2xl career-focus-reveal">
+            My main direction is cloud security and governance, risk, and
+            compliance (GRC), while I keep building security systems that
+            solve real problems.
           </p>
         </div>
 

@@ -3,23 +3,30 @@
 import { useEffect, useRef, useState } from "react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 
+const EMAIL = "saifaliikundi@gmail.com";
+const GITHUB_URL = "https://github.com/Saif2246";
+const LINKEDIN_URL = "https://www.linkedin.com/in/saif-ali-a22230409/";
+
 const contactLinks = [
   {
     label: "Email",
-    value: "saifaliikundi@gmail.com",
-    href: "mailto:saifaliikundi@gmail.com",
-  },
-  {
-    label: "GitHub",
-    value: "github.com/Saif2246",
-    href: "https://github.com/Saif2246",
+    value: EMAIL,
+    href: `mailto:${EMAIL}`,
   },
   {
     label: "LinkedIn",
     value: "linkedin.com/in/saif-ali-a22230409",
-    href: "https://www.linkedin.com/in/saif-ali-a22230409/",
+    href: LINKEDIN_URL,
+  },
+  {
+    label: "GitHub",
+    value: "github.com/Saif2246",
+    href: GITHUB_URL,
   },
 ];
+
+const labelClass =
+  "font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted)";
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
@@ -73,7 +80,7 @@ export default function Contact() {
   };
 
   const handleCopyEmail = async () => {
-    const success = await copyToClipboard("saifaliikundi@gmail.com");
+    const success = await copyToClipboard(EMAIL);
 
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
@@ -92,83 +99,98 @@ export default function Contact() {
   };
 
   return (
-    <section ref={sectionRef} id="contact" className="section">
+    <section
+      ref={sectionRef}
+      id="contact"
+      aria-labelledby="contact-title"
+      className="section"
+    >
       <div className="container">
-        <div className="rounded-3xl border border-(--border) bg-(--surface) p-6 sm:p-8 md:p-12">
-          <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-            <div>
-              <div className="contact-reveal">
-                <p className="eyebrow">10 / Contact</p>
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+          <div className="contact-reveal">
+            <p className="eyebrow">Contact</p>
 
-                <h2 className="mt-5 max-w-3xl text-3xl font-semibold tracking-tight text-(--text-primary) sm:text-4xl md:text-5xl">
-                  Let&apos;s connect around security, engineering, and
-                  opportunities.
-                </h2>
-              </div>
+            <h2 id="contact-title" className="section-title">
+              Get in touch.
+            </h2>
 
-              <p className="mt-6 max-w-2xl text-sm leading-7 text-(--text-secondary) md:text-base contact-reveal">
-                I&apos;m interested in practical security engineering,
-                cloud security, GRC, and opportunities where I can continue
-                building real-world technical experience.
-              </p>
+            <p className="mt-6 max-w-xl text-base leading-8 text-(--text-secondary)">
+              If you&rsquo;re hiring for internship or entry-level security
+              roles, or want to talk about cloud security, GRC, or my projects,
+              I&rsquo;d be glad to hear from you.
+            </p>
+
+            <div className="mt-8">
+              <a href={`mailto:${EMAIL}`} className="button button-primary">
+                Email me
+                <span aria-hidden="true">→</span>
+              </a>
             </div>
+          </div>
 
-            <div className="space-y-3 contact-reveal">
+          <div className="contact-reveal">
+            <p className={labelClass}>Contact details</p>
+
+            <ul aria-label="Contact details" className="mt-5">
               {contactLinks.map((link) => {
                 const isEmail = link.label === "Email";
                 const isExternal = link.href.startsWith("http");
 
                 return (
-                  <div
+                  <li
                     key={link.label}
-                    className="group flex items-center justify-between rounded-xl border border-(--border) bg-(--background) px-4 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-(--border-hover) active:translate-y-0 active:border-(--border-hover) sm:px-5 motion-reduce:transition-none motion-reduce:hover:transform-none"
+                    className="group flex items-center justify-between gap-4 border-t border-(--border) py-4 last:border-b"
                   >
                     <a
                       href={link.href}
                       target={isExternal ? "_blank" : undefined}
                       rel={isExternal ? "noopener noreferrer" : undefined}
-                      className="min-w-0 flex-1 rounded-md outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--accent)"
+                      className="min-w-0 flex-1 rounded-sm"
                     >
-                      <p className="text-sm font-medium text-(--text-primary)">
+                      <span className={`${labelClass} block`}>
                         {link.label}
-                      </p>
+                      </span>
 
-                      <p className="mt-1 truncate text-xs text-(--text-muted)">
+                      <span className="mt-1 block truncate text-sm text-(--text-primary) transition-colors duration-200 group-hover:text-(--accent) motion-reduce:transition-none">
                         {link.value}
-                      </p>
+                      </span>
+
+                      {isExternal && (
+                        <span className="sr-only">(opens in a new tab)</span>
+                      )}
                     </a>
 
                     {isEmail ? (
                       <button
                         type="button"
                         onClick={handleCopyEmail}
-                        className="ml-3 flex min-h-11 min-w-14 shrink-0 items-center justify-center rounded-lg border border-(--border) px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-(--text-muted) transition-all duration-200 hover:border-(--border-hover) hover:text-(--accent) active:scale-95 active:border-(--border-hover) active:text-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) motion-reduce:transition-none sm:ml-4"
                         aria-label="Copy email address"
+                        className="button button-secondary min-h-11 w-auto min-w-20 shrink-0 px-4 font-mono text-xs uppercase tracking-[0.14em]"
                       >
                         {copied ? "Copied" : copyError ? "Retry" : "Copy"}
                       </button>
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="ml-3 shrink-0 text-(--text-muted) transition-all duration-300 group-hover:translate-x-1 group-hover:text-(--accent) group-active:translate-x-1 group-active:text-(--accent) sm:ml-4 motion-reduce:transition-none"
+                        className="shrink-0 text-(--text-muted) transition-colors duration-200 group-hover:text-(--accent) motion-reduce:transition-none"
                       >
                         ↗
                       </span>
                     )}
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
-
-          <p className="sr-only" aria-live="polite" aria-atomic="true">
-            {copied
-              ? "Email address copied to clipboard."
-              : copyError
-                ? "Unable to copy email address."
-                : ""}
-          </p>
         </div>
+
+        <p className="sr-only" aria-live="polite" aria-atomic="true">
+          {copied
+            ? "Email address copied to clipboard."
+            : copyError
+              ? "Unable to copy email address."
+              : ""}
+        </p>
       </div>
     </section>
   );

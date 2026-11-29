@@ -39,7 +39,7 @@ export default function SecurityLab() {
       <div className="container">
         <div className="section-heading">
           <div className="security-lab-reveal">
-            <p className="eyebrow">05 / Security Lab</p>
+            <p className="eyebrow">Security Lab</p>
 
             <h2 className="section-title">
               Turning security concepts into working systems.
@@ -66,7 +66,7 @@ export default function SecurityLab() {
                     {capability.number}
                   </span>
 
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-(--text-muted)">
+                  <span className="font-mono text-xs uppercase tracking-[0.16em] text-(--text-muted)">
                     Lab
                   </span>
                 </div>

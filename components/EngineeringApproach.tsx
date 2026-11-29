@@ -39,7 +39,7 @@ export default function EngineeringApproach() {
       <div className="container">
         <div className="section-heading">
           <div className="engineering-reveal">
-            <p className="eyebrow">04 / Engineering Approach</p>
+            <p className="eyebrow">Engineering Approach</p>
 
             <h2 className="section-title">
               Security systems should be controlled, observable, and explainable.

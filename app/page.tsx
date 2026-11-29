@@ -14,10 +14,10 @@ import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-(--background) text-(--text-primary)">
+    <div className="min-h-screen overflow-x-clip bg-(--background) text-(--text-primary)">
       <Navbar />
 
-      <main>
+      <main id="main-content">
         <Hero />
         <SecurityFocus />
         <FeaturedProject />

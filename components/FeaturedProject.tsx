@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { useScrollReveal } from "@/hooks/useScrollReveal";
+import type { Project } from "@/data/projects";
+
+const SCREENSHOT_SRC = "/images/05-kirotrace-evidence.png";
 
 const pipelineSteps = [
   "Log Collection",
@@ -37,10 +39,13 @@ const projectFeatures = [
   },
 ];
 
-export default function FeaturedProject() {
-  const sectionRef = useScrollReveal<HTMLElement>({
-    selector: ".featured-project-reveal",
-  });
+const FOCUSABLE =
+  'a[href],area[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+const labelClass =
+  "font-mono text-xs uppercase tracking-[0.14em] text-(--text-muted)";
+
+export function FlagshipProject({ project }: { project: Project }) {
   const [isImageOpen, setIsImageOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const imageButtonRef = useRef<HTMLButtonElement>(null);
@@ -51,9 +56,6 @@ export default function FeaturedProject() {
 
     const previousOverflow = document.body.style.overflow;
     const imageButton = imageButtonRef.current;
-
-    const FOCUSABLE =
-      'a[href],area[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -82,11 +84,9 @@ export default function FeaturedProject() {
             event.preventDefault();
             last.focus();
           }
-        } else {
-          if (document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-          }
+        } else if (document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
         }
       }
     };
@@ -101,223 +101,158 @@ export default function FeaturedProject() {
       imageButton?.focus();
     };
   }, [isImageOpen]);
+
   return (
-    <section
-      ref={sectionRef}
-      className="section"
-      aria-labelledby="featured-project-title"
-    >
-      <div className="container">
-        <div className="featured-project-reveal mb-10">
-          <p className="eyebrow">02 / Featured Project</p>
+    <>
+      <article
+        aria-labelledby="flagship-title"
+        className="overflow-hidden rounded-(--ui-radius-lg) border border-(--border) bg-(--surface)"
+      >
+        <div className="grid gap-10 p-7 md:p-10 lg:grid-cols-[1.2fr_0.8fr]">
+          <div>
+            <div
+              className={`${labelClass} flex flex-wrap items-center gap-x-3 gap-y-1`}
+            >
+              <span className="text-(--accent)">Flagship project</span>
+              <span aria-hidden="true">/</span>
+              <span>{project.category}</span>
+              {project.status && (
+                <>
+                  <span aria-hidden="true">/</span>
+                  <span>{project.status}</span>
+                </>
+              )}
+            </div>
 
-          <h2
-            id="featured-project-title"
-            className="section-title"
-          >
-            KiroTrace
-          </h2>
-        </div>
+            <h3
+              id="flagship-title"
+              className="mt-5 text-3xl font-semibold tracking-tight text-(--text-primary) md:text-4xl"
+            >
+              {project.title}
+            </h3>
 
-        <div className="overflow-hidden rounded-2xl border border-(--border) bg-(--surface)">
-          <div className="grid lg:grid-cols-[1.15fr_0.85fr]">
-            <div className="featured-project-reveal p-7 md:p-10">
-              <div className="mb-6 flex flex-wrap gap-2">
-                <span className="tag">Python</span>
-                <span className="tag">Streamlit</span>
-                <span className="tag">SecOps</span>
-                <span className="tag">RAG</span>
-                <span className="tag">Ollama</span>
-              </div>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-(--text-secondary)">
+              {project.description}
+            </p>
 
-              <h3 className="text-2xl font-semibold tracking-tight text-(--text-primary) md:text-3xl">
-                Offline-Oriented SecOps Monitoring & AI-Assisted Analysis
-              </h3>
+            <ul aria-label="Technology stack" className="mt-6 flex flex-wrap gap-2">
+              {project.technologies.map((technology) => (
+                <li key={technology} className="tag">
+                  {technology}
+                </li>
+              ))}
+            </ul>
 
-              <p className="mt-5 max-w-2xl text-sm leading-7 text-(--text-secondary) md:text-base">
-                KiroTrace is a defensive security monitoring and AI-assisted
-                analysis system designed around local telemetry, evidence
-                grounding, controlled tool execution, audit logging, and
-                session-aware security assistance.
-              </p>
+            <p className={`${labelClass} mt-9`}>What it demonstrates</p>
 
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                {projectFeatures.map((item) => (
-                  <div
-                    key={item.title}
-                    className="group rounded-xl border border-(--border) bg-(--surface) p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(34,211,238,0.4)] hover:shadow-[0_12px_30px_rgba(0,0,0,0.16)] active:border-[rgba(34,211,238,0.4)]"
-                  >
-                    <p className="font-mono text-xs uppercase tracking-wider text-(--accent)">
-                      {item.title}
-                    </p>
-
-                    <p className="mt-2 text-sm leading-6 text-(--text-secondary)">
-                      {item.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href="/projects/project-4"
-                  className="button button-primary transition-transform duration-200 active:scale-[0.97]"
+            <dl className="mt-4 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+              {projectFeatures.map((feature) => (
+                <div
+                  key={feature.title}
+                  className="border-t border-(--border) pt-4"
                 >
-                  View Case Study
-                  <span aria-hidden="true">→</span>
-                </a>
+                  <dt className="text-sm font-medium text-(--text-primary)">
+                    {feature.title}
+                  </dt>
+                  <dd className="mt-1.5 text-sm leading-6 text-(--text-secondary)">
+                    {feature.description}
+                  </dd>
+                </div>
+              ))}
+            </dl>
 
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <a
+                href={project.href}
+                aria-label={`Read case study: ${project.title}`}
+                className="button button-primary"
+              >
+                Read case study
+                <span aria-hidden="true">→</span>
+              </a>
+
+              {project.repo && (
                 <a
-                  href="https://github.com/Saif2246/CyberSecurity-Portfolio"
+                  href={project.repo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="button button-secondary transition-transform duration-200 active:scale-[0.97]"
+                  className="button button-secondary"
                 >
-                  View Repository
+                  View repository
+                  <span aria-hidden="true">↗</span>
+                  <span className="sr-only">(opens in a new tab)</span>
                 </a>
-              </div>
-            </div>
-
-            <div className="featured-project-reveal border-t border-(--border) bg-(--surface-muted) p-7 lg:border-l lg:border-t-0 md:p-10">
-              <div className="flex items-center justify-between gap-3">
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-(--text-muted)">
-                  System Pipeline
-                </p>
-
-                <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-(--accent)">
-                  <span className="h-1.5 w-1.5 rounded-full bg-(--accent) shadow-[0_0_8px_var(--accent)]" />
-                  07 Stages
-                </span>
-              </div>
-
-              <div className="relative mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {pipelineSteps.map((step, index) => (
-                  <div
-                    key={step}
-                    className="group relative flex min-h-19 items-center gap-3 overflow-hidden rounded-xl border border-(--border) bg-(--surface) px-3 py-4 transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(34,211,238,0.45)] hover:shadow-[0_8px_24px_rgba(34,211,238,0.08)] active:border-[rgba(34,211,238,0.45)]"
-                  >
-                    <span className="absolute bottom-0 left-0 h-px w-0 bg-(--accent) shadow-[0_0_8px_var(--accent)] transition-all duration-300 group-hover:w-full group-active:w-full" />
-
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[rgba(34,211,238,0.2)] bg-[rgba(34,211,238,0.06)] font-mono text-xs text-(--accent)">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-
-                    <span className="text-xs leading-5 text-(--text-secondary) sm:text-sm">
-                      {step}
-                    </span>
-
-                    {index < pipelineSteps.length - 1 && (
-                      <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-(--accent) opacity-50 shadow-[0_0_7px_var(--accent)]" />
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-7 flex items-center justify-between border-t border-(--border) pt-5">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
-                  Processing Architecture
-                </span>
-
-                <span className="font-mono text-[10px] text-(--accent)">
-                  LOCAL PIPELINE
-                </span>
-              </div>
+              )}
             </div>
           </div>
 
-          <div className="featured-project-reveal border-t border-(--border) p-7 md:p-10">
-            <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-(--accent)">
-                  Demo Evidence
-                </p>
+          <div className="border-t border-(--border) pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+            <p className={labelClass}>Processing pipeline</p>
 
-                <h3 className="mt-3 text-2xl font-semibold tracking-tight text-(--text-primary)">
-                  Evidence-Grounded Security Analysis
-                </h3>
-
-                <p className="mt-4 text-sm leading-7 text-(--text-secondary)">
-                  A KiroTrace analysis showing retrieved security telemetry,
-                  evidence-grounded assessment, and defensive recommendations
-                  for suspicious SSH authentication activity.
-                </p>
-
-                <div className="mt-6 grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-(--border) bg-(--surface-muted) p-4 transition-colors duration-300 hover:border-[rgba(34,211,238,0.4)] active:border-[rgba(34,211,238,0.4)]">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
-                      Evidence
-                    </p>
-
-                    <div className="mt-2 flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-(--accent) shadow-[0_0_8px_var(--accent)]" />
-
-                      <p className="font-mono text-sm font-semibold text-(--text-primary)">
-                        RETRIEVED
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl border border-(--border) bg-(--surface-muted) p-4 transition-colors duration-300 hover:border-[rgba(34,211,238,0.4)] active:border-[rgba(34,211,238,0.4)]">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-(--text-muted)">
-                      Analysis
-                    </p>
-
-                    <div className="mt-2 flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-(--accent) shadow-[0_0_8px_var(--accent)]" />
-
-                      <p className="font-mono text-sm font-semibold text-(--text-primary)">
-                        GROUNDED
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="overflow-hidden rounded-xl border border-(--border) bg-(--surface-muted) shadow-[0_15px_40px_rgba(0,0,0,0.2)]">
-                <div className="flex h-9 items-center gap-2 border-b border-(--border) bg-(--surface) px-4">
-                  <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-green-400/70" />
-
-                  <span className="ml-3 font-mono text-[10px] text-(--text-muted)">
-                    KiroTrace / Evidence Analysis
-                  </span>
-                </div>
-
-                <button
-                  ref={imageButtonRef}
-                  type="button"
-                  onClick={() => setIsImageOpen(true)}
-                  aria-label="Open KiroTrace evidence screenshot"
-                  aria-haspopup="dialog"
-                  className="group relative block w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--accent) active:scale-[0.99]"
+            <ol className="mt-5">
+              {pipelineSteps.map((step, index) => (
+                <li
+                  key={step}
+                  className="flex items-baseline gap-4 border-t border-(--border) py-3 last:border-b"
                 >
-                  <Image
-                    src="/images/05-kirotrace-evidence.png"
-                    alt="KiroTrace evidence-grounded security analysis showing suspicious SSH authentication activity"
-                    width={1600}
-                    height={900}
-                    sizes="(max-width: 1024px) 100vw, 60vw"
-                    className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.025]"
-                  />
-
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/15 transition-colors duration-300 group-hover:bg-black/35">
-                    <span className="flex items-center gap-2 rounded-lg border border-white/20 bg-black/75 px-4 py-2 font-mono text-xs text-white opacity-100 backdrop-blur-sm transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100">
-                      <span aria-hidden="true">⌕</span>
-                      EXPAND EVIDENCE
-                    </span>
+                  <span className="w-6 shrink-0 font-mono text-xs text-(--text-muted)">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                </button>
-              </div>
-            </div>
+                  <span className="text-sm text-(--text-secondary)">{step}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
-      </div>
+
+        <div className="border-t border-(--border) bg-(--surface-muted) p-7 md:p-10">
+          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+            <div>
+              <p className={labelClass}>Demo evidence</p>
+
+              <h4 className="mt-3 text-xl font-semibold tracking-tight text-(--text-primary)">
+                Evidence-grounded security analysis
+              </h4>
+
+              <p className="mt-3 text-sm leading-7 text-(--text-secondary)">
+                A KiroTrace analysis showing retrieved security telemetry,
+                evidence-grounded assessment, and defensive recommendations for
+                suspicious SSH authentication activity.
+              </p>
+            </div>
+
+            <button
+              ref={imageButtonRef}
+              type="button"
+              onClick={() => setIsImageOpen(true)}
+              aria-label="Expand KiroTrace evidence screenshot"
+              aria-haspopup="dialog"
+              className="relative block w-full cursor-zoom-in overflow-hidden rounded-(--ui-radius-md) border border-(--border) text-left transition-colors duration-200 hover:border-(--border-hover) focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--accent)"
+            >
+              <Image
+                src={SCREENSHOT_SRC}
+                alt="KiroTrace evidence-grounded security analysis showing suspicious SSH authentication activity"
+                width={1600}
+                height={900}
+                sizes="(max-width: 1024px) 100vw, 60vw"
+                className="h-auto w-full"
+              />
+
+              <span
+                aria-hidden="true"
+                className="absolute right-3 bottom-3 rounded-md border border-white/20 bg-black/70 px-3 py-1.5 font-mono text-xs text-white"
+              >
+                Expand
+              </span>
+            </button>
+          </div>
+        </div>
+      </article>
 
       {isImageOpen && (
         <div
           ref={dialogRef}
-          className="fixed inset-0 z-100 flex items-center justify-center bg-black/90 p-3 backdrop-blur-md md:p-10"
+          className="fixed inset-0 z-100 flex items-center justify-center bg-black/90 p-3 md:p-10"
           onClick={() => setIsImageOpen(false)}
           role="dialog"
           aria-modal="true"
@@ -328,17 +263,17 @@ export default function FeaturedProject() {
             type="button"
             onClick={() => setIsImageOpen(false)}
             aria-label="Close image preview"
-            className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-2xl text-white transition-colors hover:bg-white/20 active:scale-90 focus-visible:outline-2 focus-visible:outline-white md:right-5 md:top-5"
+            className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-2xl text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white md:right-5 md:top-5"
           >
             ×
           </button>
 
           <div
-            className="relative max-h-full w-full max-w-6xl overflow-hidden rounded-xl border border-white/15 bg-(--surface) shadow-2xl"
+            className="relative max-h-full w-full max-w-6xl overflow-hidden rounded-xl border border-white/15 bg-(--surface)"
             onClick={(event) => event.stopPropagation()}
           >
             <Image
-              src="/images/05-kirotrace-evidence.png"
+              src={SCREENSHOT_SRC}
               alt="Expanded KiroTrace evidence-grounded security analysis screenshot"
               width={1600}
               height={900}
@@ -348,6 +283,14 @@ export default function FeaturedProject() {
           </div>
         </div>
       )}
-    </section>
+    </>
   );
+}
+
+/**
+ * The flagship now renders inside the Projects section (see Projects.tsx),
+ * so the standalone section that page.tsx still imports is intentionally empty.
+ */
+export default function FeaturedProject() {
+  return null;
 }
